@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CLEARWAVE — Audio &amp; Video Cleaning Studio</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand"><span class="brand-dot">≋</span> CLEARWAVE</div>
+      <button class="nav-btn active" data-view="editor">Dashboard &amp; Editor</button>
+      <button class="nav-btn" data-view="editor" data-tool="Music Remover">Music Remover</button>
+      <button class="nav-btn" data-view="editor" data-tool="Instrument Remover">Instrument Remover</button>
+      <button class="nav-btn" data-view="editor" data-tool="Vocal Remover">Vocal Remover</button>
+      <button class="nav-btn" data-view="editor" data-tool="Vocal Extractor">Vocal Extractor</button>
+      <button class="nav-btn" data-view="editor" data-tool="Noise Reduction">Noise Reduction</button>
+      <button class="nav-btn" data-view="projects">My Projects</button>
+      <button class="nav-btn" data-view="settings">Settings &amp; Privacy</button>
+    </aside>
+
+    <main class="main">
+      <div class="topbar">
+        <div>
+          <h1>CLEARWAVE Studio</h1>
+          <div class="subtitle">Free in-browser source separation, cleanup, timeline editing, and A/B verification.</div>
+        </div>
+        <span class="stage-pill" id="stageBadge">Idle</span>
+      </div>
+
+      <!-- EDITOR VIEW -->
+      <section class="view active" id="view-editor">
+        <div class="panel">
+          <div class="dropzone" id="dropzone">
+            <strong>Drag &amp; drop MP4, MP3, WAV, M4A, AAC, or FLAC</strong>
+            <div style="font-size:0.84rem;color:var(--muted);margin-top:0.3rem;">or click to browse (max 250 MB)</div>
+            <input type="file" id="fileInput" accept=".mp4,.mp3,.wav,.m4a,.aac,.flac" hidden />
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:0.75rem;flex-wrap:wrap;gap:0.6rem;">
+            <span id="fileMeta" style="font-size:0.85rem;color:var(--muted);">No file loaded</span>
+            <button class="btn btn-ghost" id="clearFileBtn" disabled>Clear File</button>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="panel">
+            <h3>Processing Controls</h3>
+            <div class="field" style="margin-top:0.7rem;">
+              <label for="toolSelect">Tool</label>
+              <select id="toolSelect">
+                <option>Music Remover</option>
+                <option>Vocal Remover</option>
+                <option>Vocal Extractor</option>
+                <option>Instrument Remover</option>
+                <option>Noise Reduction</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="qualityMode">Removal Quality Mode</label>
+              <select id="qualityMode">
+                <option>Standard</option>
+                <option selected>High Quality</option>
+                <option>Maximum Removal</option>
+              </select>
+            </div>
+            <div class="field">
+              <label><input type="checkbox" id="speechProtect" checked /> Smart Speech Protection (dialogue bandpass)</label>
+            </div>
+            <div class="field">
+              <label>Noise Gate Strength <input type="range" id="noiseStrength" min="0" max="100" value="35" /></label>
+            </div>
+            <div class="grid-2">
+              <div class="field"><label>Trim Start (s)</label><input class="input" type="number" id="trimStart" value="0" min="0" step="0.1" /></div>
+              <div class="field"><label>Trim End (s)</label><input class="input" type="number" id="trimEnd" value="0" min="0" step="0.1" /></div>
+            </div>
+            <div class="notice">
+              Overlapping instruments or center-panned music sharing vocal frequencies cannot be 100% separated using browser DSP alone; some remnants may remain. For neural stem separation (Drums/Bass/Piano/Guitar), connect the optional self-hosted Demucs worker.
+            </div>
+          </div>
+
+          <div class="panel">
+            <h3>Audio Enhancement Studio</h3>
+            <div class="field" style="margin-top:0.7rem;"><label>Bass EQ (dB)</label><input type="range" id="eqBass" min="-12" max="12" value="0" /></div>
+            <div class="field"><label>Midrange EQ (dB)</label><input type="range" id="eqMid" min="-12" max="12" value="0" /></div>
+            <div class="field"><label>Treble EQ (dB)</label><input type="range" id="eqTreble" min="-12" max="12" value="0" /></div>
+            <div class="field"><label>Output Gain (dB)</label><input type="range" id="gainDb" min="-12" max="12" value="0" /></div>
+            <div class="grid-2">
+              <div class="field"><label>Fade In (s)</label><input class="input" type="number" id="fadeIn" value="0" min="0" step="0.1" /></div>
+              <div class="field"><label>Fade Out (s)</label><input class="input" type="number" id="fadeOut" value="0" min="0" step="0.1" /></div>
+            </div>
+            <div class="field"><label><input type="checkbox" id="compressToggle" /> Voice Compression</label></div>
+            <div class="field"><label><input type="checkbox" id="normalizeToggle" checked /> Volume Normalization</label></div>
+          </div>
+        </div>
+
+        <div class="panel" style="display:flex;flex-wrap:wrap;gap:0.7rem;align-items:center;justify-content:space-between;">
+          <div style="display:flex;flex-wrap:wrap;gap:0.6rem;align-items:center;">
+            <select id="exportRate" class="input" style="width:auto;">
+              <option value="44100">44.1 kHz</option>
+              <option value="48000" selected>48 kHz</option>
+            </select>
+            <select id="exportChannels" class="input" style="width:auto;">
+              <option value="stereo">Stereo</option>
+              <option value="mono">Mono</option>
+            </select>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:0.6rem;">
+            <button class="btn btn-primary" id="processBtn" disabled>Process Media</button>
+            <button class="btn btn-danger" id="cancelBtn" disabled>Cancel</button>
+            <button class="btn btn-ghost" id="downloadWavBtn" disabled>Download Cleaned WAV</button>
+          </div>
+        </div>
+
+        <!-- BEFORE & AFTER -->
+        <div class="grid-2">
+          <div class="panel">
+            <h3>BEFORE — Original</h3>
+            <video id="videoOriginal" controls style="margin:0.6rem 0;"></video>
+            <audio id="audioOriginal" controls style="width:100%;margin-bottom:0.5rem;"></audio>
+            <canvas class="wave" id="waveBefore"></canvas>
+          </div>
+          <div class="panel">
+            <h3>AFTER — Processed</h3>
+            <video id="videoProcessed" controls style="margin:0.6rem 0;"></video>
+            <audio id="audioProcessed" controls style="width:100%;margin-bottom:0.5rem;"></audio>
+            <canvas class="wave" id="waveAfter"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- PROJECTS VIEW -->
+      <section class="view" id="view-projects">
+        <div class="panel">
+          <h3>Project History (Google Drive JSON DB)</h3>
+          <div class="table-wrap" style="margin-top:0.8rem;">
+            <table>
+              <thead><tr><th>File</th><th>Tool</th><th>Mode</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody id="projectsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- SETTINGS VIEW -->
+      <section class="view" id="view-settings">
+        <div class="panel">
+          <h3>Privacy &amp; Processing Architecture</h3>
+          <p style="color:var(--muted);margin-top:0.5rem;">
+            All audio decoding, filtering, waveform rendering, and WAV encoding run locally in your browser. Media files are never uploaded to third-party servers or used for model training. Only project metadata (filename, tool, mode, duration, status) is saved to your private Google Drive JSON file via Google Apps Script.
+          </p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/audio-engine.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
